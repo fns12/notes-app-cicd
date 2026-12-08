@@ -120,9 +120,12 @@ pipeline {
                 sh '''
                     rm -rf test-reports
                     mkdir -p test-reports
+                    # IP address of the app container on the Docker network
+                    APP_IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' $APP_CONTAINER)
+                    echo "Running Selenium tests against http://$APP_IP:5000"
                     docker run --rm --network $NETWORK \
                         -u $(id -u):$(id -g) \
-                        -e APP_URL=http://$APP_CONTAINER:5000 \
+                        -e APP_URL=http://$APP_IP:5000 \
                         -v "$WORKSPACE/test-reports:/reports" \
                         $TEST_IMAGE:$BUILD_NUMBER
                 '''
